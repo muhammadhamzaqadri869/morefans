@@ -1,0 +1,66 @@
+<?php
+require_once __DIR__ . '/init.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit;
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+
+if (!isset($input['action'])) {
+    http_response_code(400);
+    exit;
+}
+
+header('Content-Type: application/json');
+
+switch ($input['action']) {
+    case 'create_payment_intent':
+        try {
+            $amount = 300; // cents
+            $paymentIntent = \Stripe\PaymentIntent::create([
+                'amount' => $amount,
+                'currency' => 'usd',
+                'payment_method_types' => ['card'],
+            ]);
+            echo json_encode(['clientSecret' => $paymentIntent->client_secret]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['error' => $e->getMessage()]);
+        }
+        break;
+
+    case 'save_payment':
+        $userId = current_user_id();
+        if (!$userId) {
+            echo json_encode(['error' => 'User not logged in']);
+            exit;
+        }
+
+        $paymentIntentId = $input['payment_intent_id'] ?? null;
+
+        if (!$paymentIntentId) {
+            echo json_encode(['error' => 'Invalid payment intent ID']);
+            exit;
+        }
+
+        $amount = 10.00;
+
+        $stmt = $pdo->prepare("INSERT INTO subscriptions (user_id, amount, status, paid_at) VALUES (?, ?, 'paid', NOW())");
+        $stmt->bind_param('id', $userId, $amount);
+
+        if ($stmt->execute()) {
+            echo json_encode(['success' => true]);
+        } else {
+            echo json_encode(['error' => 'Database error: ' . $stmt->error]);
+        }
+
+        $stmt->close();
+        $pdo->close();
+        break;
+
+    default:
+        http_response_code(400);
+        echo json_encode(['error' => 'Invalid action']);
+}

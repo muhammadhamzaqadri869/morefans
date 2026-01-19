@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+vendor/
+_components/vendor/
+
+# Environment files
+.env
+.env.local
+.env.production
+config.local.php
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+error_log
+logs/
+
+# Database
+*.sql
+*.db
+
+# Composer
+composer.phar
+composer.lock
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build files
+dist/
+build/
